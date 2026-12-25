@@ -1,4 +1,4 @@
-# On every push to main and every pull request: install, run the tests, then build.
+# On every push to main and every pull request: unit tests, a build, and the browser tests.
 name: CI
 
 on:
@@ -18,3 +18,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  # The browser and database-rule tests live in their own repo and run against this commit.
+  browser-tests:
+    uses: OsamaAlRantisi9/kalimat-tests/.github/workflows/tests.yml@main
+    with:
+      app-ref: ${{ github.sha }}
