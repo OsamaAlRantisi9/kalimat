@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isConfigured } from './firebase.js';
 import { useAnonymousUser } from './hooks/useAnonymousUser.js';
 import { fetchProgress, fetchWords, isAdmin, saveProgress } from './data/wordsApi.js';
@@ -32,6 +32,7 @@ function Study() {
   const [admin, setAdmin] = useState(false);
   const [reviewed, setReviewed] = useState(0);
   const [saveFailed, setSaveFailed] = useState(false);
+  const unsaved = useRef({}); // answers the server has not confirmed yet, by word id
 
   const load = useCallback(async (uid) => { // same function every render, so the effect below does not loop
     setStatus((current) => (current === 'ready' ? current : 'loading')); // only the first load shows Loading
@@ -56,6 +57,23 @@ function Study() {
     if (user) load(user.uid);
   }, [user, load]);
 
+  // Sends every unsaved answer, so one that failed is sent again together with the next one.
+  function saveAnswers() {
+    const sending = { ...unsaved.current };
+    Promise.all(Object.entries(sending).map(([wordId, next]) => saveProgress(user.uid, wordId, next)))
+      .then(() => {
+        for (const wordId of Object.keys(sending)) {
+          // Keep it if the learner answered the same word again in the meantime.
+          if (unsaved.current[wordId] === sending[wordId]) delete unsaved.current[wordId];
+        }
+        setSaveFailed(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setSaveFailed(true);
+      });
+  }
+
   function answer(knewIt) {
     const word = queue[0];
     const next = nextReview(progress[word.id], knewIt);
@@ -64,10 +82,8 @@ function Study() {
     setProgress((current) => ({ ...current, [word.id]: next }));
     setQueue((current) => (next.box === 1 ? [...current.slice(1), word] : current.slice(1)));
     setReviewed((n) => n + 1);
-    saveProgress(user.uid, word.id, next).catch((err) => {
-      console.error(err);
-      setSaveFailed(true);
-    });
+    unsaved.current[word.id] = next;
+    saveAnswers();
   }
 
   if (authError || status === 'error') {
@@ -112,6 +128,7 @@ function Study() {
               <StartOver
                 uid={user.uid}
                 onDone={() => {
+                  unsaved.current = {};
                   setReviewed(0);
                   load(user.uid);
                 }}
