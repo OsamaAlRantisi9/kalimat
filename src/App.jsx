@@ -24,7 +24,7 @@ export default function App() {
 }
 
 function Study() {
-  const { user, error: authError } = useAnonymousUser();
+  const { user, error: authError, signIn } = useAnonymousUser();
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [words, setWords] = useState([]);
   const [progress, setProgress] = useState({});
@@ -74,7 +74,7 @@ function Study() {
     return (
       <div className="panel" role="alert">
         <p>Something went wrong while loading your words.</p>
-        <button type="button" className="btn btn--good" onClick={() => user && load(user.uid)}>
+        <button type="button" className="btn btn--good" onClick={() => (user ? load(user.uid) : signIn())}>
           Try again
         </button>
       </div>

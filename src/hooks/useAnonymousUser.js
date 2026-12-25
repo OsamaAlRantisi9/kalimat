@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { auth } from '../firebase.js';
 
@@ -8,13 +8,18 @@ export function useAnonymousUser() {
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
 
+  const signIn = useCallback(() => {
+    setError(null);
+    signInAnonymously(auth).catch(setError); // on success, onAuthStateChanged below gets the user
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (current) => {
       if (current) setUser(current);
-      else signInAnonymously(auth).catch(setError);
+      else signIn();
     });
     return unsubscribe;
-  }, []);
+  }, [signIn]);
 
-  return { user, error };
+  return { user, error, signIn };
 }
