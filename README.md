@@ -56,6 +56,13 @@ npm test
 
 The spaced-repetition logic in `src/srs.js` is covered by unit tests in `src/srs.test.js` (Vitest).
 
+The browser tests and the tests of `firestore.rules` are in their own repo, [kalimat-tests](https://github.com/OsamaAlRantisi9/kalimat-tests) (Playwright). They use the local Firebase emulators, so no real data is touched:
+
+```bash
+npm run emulators          # local login and database, needs Java 21
+npm run preview:emulator   # the built app on http://localhost:5180, connected to them
+```
+
 ## Deploy
 
 ```bash
