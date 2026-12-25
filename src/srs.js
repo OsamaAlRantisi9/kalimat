@@ -5,6 +5,7 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 export const MAX_BOX = 5;
+export const NEW_WORDS_A_DAY = 10;
 
 // How long to wait before showing a word again, by box.
 export const INTERVALS = {
@@ -18,12 +19,20 @@ export const INTERVALS = {
 export function nextReview(progress, knewIt, now = Date.now()) {
   const currentBox = progress?.box ?? 1; // a word with no progress yet starts in box 1
   const box = knewIt ? Math.min(currentBox + 1, MAX_BOX) : 1; // got it: up one box; missed: box 1
-  return { box, due: now + INTERVALS[box] };
+  // When the learner first answered this word. It never changes after that.
+  // 0 = started before the app kept this, so it does not count as a new word of today.
+  const startedAt = progress ? (progress.startedAt ?? 0) : now;
+  return { box, due: now + INTERVALS[box], startedAt };
+}
+
+// The day changes at midnight on the learner's own clock.
+function sameDay(a, b) {
+  return new Date(a).toDateString() === new Date(b).toDateString();
 }
 
 // Today's queue: reviews whose time has come (the most overdue first),
-// then a limited number of new words so a session never gets too long.
-export function buildQueue(words, progressById, now = Date.now(), newLimit = 10) {
+// then new words, up to the daily limit. Words the learner already started today use up that limit.
+export function buildQueue(words, progressById, now = Date.now(), newLimit = NEW_WORDS_A_DAY) {
   const due = [];
   const fresh = [];
 
@@ -34,5 +43,6 @@ export function buildQueue(words, progressById, now = Date.now(), newLimit = 10)
   }
 
   due.sort((a, b) => progressById[a.id].due - progressById[b.id].due);
-  return [...due, ...fresh.slice(0, newLimit)];
+  const startedToday = Object.values(progressById).filter((p) => sameDay(p.startedAt ?? 0, now)).length;
+  return [...due, ...fresh.slice(0, Math.max(0, newLimit - startedToday))];
 }

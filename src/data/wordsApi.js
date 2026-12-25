@@ -14,7 +14,7 @@ import { db } from '../firebase.js';
 
 // Firestore layout:
 //   words/{wordId}                  → the shared word list (anyone reads, admins write)
-//   users/{uid}/progress/{wordId}   → one learner's box and due date per word
+//   users/{uid}/progress/{wordId}   → one learner's box, due date and start time per word
 //   admins/{uid}                    → an empty document that marks a user as admin
 
 export async function fetchWords() {
@@ -31,10 +31,11 @@ export async function fetchProgress(uid) {
   return byId;
 }
 
-export function saveProgress(uid, wordId, { box, due }) {
+export function saveProgress(uid, wordId, { box, due, startedAt }) {
   return setDoc(doc(db, 'users', uid, 'progress', wordId), {
     box,
     due,
+    startedAt,
     updatedAt: serverTimestamp(), // the server clock; the rules check it
   });
 }

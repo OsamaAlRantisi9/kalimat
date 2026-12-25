@@ -10,6 +10,7 @@ Built with **React**, **Vite**, **SASS** and **Firebase** (Authentication, Cloud
 
 - Flip cards: the Arabic word (with tashkeel) on the front, transliteration and English meaning on the back.
 - Spaced repetition with Leitner boxes 1–5. A missed word comes back in the same session; a known word comes back after 1, 3, 7 and then 14 days.
+- At most ten new words a day. The day changes at midnight on the learner's clock.
 - Pronunciation is **switched off on purpose**. Browser voices read Arabic with the wrong vowels, which is worse than no audio for a learner. The code is kept behind a feature flag (`VITE_PRONUNCIATION=on`); the real fix is recordings by teachers saved with each word.
 - Keyboard support: Space flips the card, 1 = again, 2 = got it.
 - Anonymous sign-in, so each learner's progress is saved without a sign-up form.
@@ -35,7 +36,7 @@ When a learner answers a card, `nextReview()` in `src/srs.js` computes the new b
 | Path | What it holds | Who can read | Who can write |
 |---|---|---|---|
 | `words/{wordId}` | `ar`, `translit`, `en`, `dialect`, `createdAt` | everyone | admins only, validated |
-| `users/{uid}/progress/{wordId}` | `box` (1–5), `due` (ms), `updatedAt` | that user | that user, validated |
+| `users/{uid}/progress/{wordId}` | `box` (1–5), `due` (ms), `startedAt` (ms), `updatedAt` | that user | that user, validated |
 | `admins/{uid}` | empty marker document | that user | nobody from the app (console only) |
 
 ## Run locally

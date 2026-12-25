@@ -25,9 +25,10 @@ service cloud.firestore {
     }
 
     function validProgress(progress) {
-      return progress.keys().hasOnly(['box', 'due', 'updatedAt'])
+      return progress.keys().hasOnly(['box', 'due', 'startedAt', 'updatedAt'])
         && progress.box is int && progress.box >= 1 && progress.box <= 5
         && progress.due is int
+        && progress.get('startedAt', 0) is int // may be missing: a page opened before this field existed
         && progress.updatedAt == request.time;
     }
 
